@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Friends' Caffe in Teen Hath Naka, Thane West. A cozy hidden gem open till 1 AM for strong coffee, comfort food, fast service, and affordable luxury.">
+    <title>Friends' Caffe | Escape the Noise</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4">
+    </script>
+    <style>
+        :root {
+            --ink: #0b0705;
+            --espresso: #1a100b;
+            --brown: #2b1a12;
+            --mocha: #4b2e21;
+            --latte: #ead9c4;
+            --cream: #fff4e3;
+            --gold: #d9a441;
+            --gold-soft: #f2cd78;
+            --sage: #98a886;
+            --rose: #c98b74;
+            --muted: rgba(255, 244, 227, 0.72);
+            --glass: rgba(255, 244, 227, 0.08);
+            --line: rgba(255, 244, 227, 0.16);
+            --shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+            --ease: cubic-bezier(0.19, 1, 0.22, 1);
+            --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+            color-scheme: dark;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--ink);
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 18% 10%, rgba(217, 164, 65, 0.12), transparent 34rem),
+                radial-gradient(circle at 82% 34%, rgba(201, 139, 116, 0.1), transparent 28rem),
+                linear-gradient(180deg, #0a0604 0%, #130c08 48%, #0a0604 100%);
+            color: var(--cream);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body.menu-open,
+        body.modal-open,
+        body.lightbox-open {
+            overflow: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            background: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        ::selection {
+            background: rgba(217, 164, 65, 0.38);
+            color: #fffaf0;
+        }
+
+        .noise {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.1;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+        }
+
+        .progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            z-index: 1000;
+            background: rgba(255, 244, 227, 0.08);
+        }
+
+        .progress__bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+            transform-origin: left center;
+            transform: scaleX(0);
+            box-shadow: 0 0 22px rgba(217, 164, 65, 0.7);
+        }
+
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: grid;
+            place-items: center;
+            background:
+                radial-gradient(circle at center, rgba(217, 164, 65, 0.11), transparent 24rem),
+                #090604;
+            transition: opacity 850ms var(--ease), visibility 850ms var(--ease);
+        }
+
+        .loader.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader__mark {
+            position: relative;
+            display: grid;
+            gap: 1rem;
+            place-items: center;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--latte);
+        }
+
+        .loader__ring {
+            width: 72px;
+            height: 72px;
+            border: 1px solid rgba(255, 244, 227, 0.22);
+            border-top-color: var(--gold);
+            border-radius: 999px;
+            animation: spin 1.3s linear infinite;
+            box-shadow: inset 0 0 26px rgba(217, 164, 65, 0.08), 0 0 26px rgba(217, 164, 65, 0.16);
+        }
+
+        .loader__name {
+            font-size: 0.76rem;
+            opacity: 0.86;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 900;
+            padding: 1.1rem clamp(1rem, 4vw, 3rem);
+            transition: padding 300ms var(--ease), background 300ms ease, border-color 300ms ease;
+        }
+
+        .site-header.is-scrolled {
+            padding-top: 0.74rem;
+            padding-bottom: 0.74rem;
+            background: rgba(10, 6, 4, 0.68);
+            border-bottom: 1px solid rgba(255, 244, 227, 0.11);
+            backdrop-filter: blur(18px);
+        }
+
+        .nav {
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.78rem;
+            min-width: max-content;
+        }
+
+        .brand__seal {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(242, 205, 120, 0.36);
+            border-radius: 999px;
+            background: radial-gradient(circle at 35% 20%, rgba(255, 244, 227, 0.22), rgba(217, 164, 65, 0.1));
+            color: var(--gold-soft);
+            font-weight: 800;
+            letter-spacing: -0.08em;
+            box-shadow: 0 0 30px rgba(217, 164, 65, 0.12);
+        }
+
+        .brand__text {
+            display: grid;
+            line-height: 1;
+        }
+
+        .brand__name {
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.02rem;
+        }
+
+        .brand__tag {
+            margin-top: 0.28rem;
+            color: rgba(255, 244, 227, 0.62);
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .nav__links {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.78rem, 2vw, 1.7rem);
+            color: rgba(255, 244, 227, 0.74);
+            font-size: 0.88rem;
+        }
+
+        .nav__links a,
+        .footer a {
+            position: relative;
+        }
+
+        .nav__links a::after,
+        .footer a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.3rem;
+            width: 100%;
+            height: 1px;
+            background: var(--gold-soft);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 300ms var(--ease);
+        }
+
+        .nav__links a:hover::after,
+        .footer a:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .nav__action {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.46rem;
+            min-width: max-content;
+            padding: 0.62rem 0.85rem;
+            border: 1px solid rgba(255, 244, 227, 0.16);
+            border-radius: 999px;
+            background: rgba(255, 244, 227, 0.07);
+            color: rgba(255, 244, 227, 0.82);
+            font-size: 0.78rem;
+            backdrop-filter: blur(14px);
+        }
+
+        .status-pill::before,
+        .contact-status__dot {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #74e68c;
+            box-shadow: 0 0 14px rgba(116, 230, 140, 0.9);
+        }
+
+        .status-pill.is-closing::before,
+        .contact-status.is-closing .contact-status__dot {
+            background: #ffd36d;
+            box-shadow: 0 0 14px rgba(255, 211, 109, 0.9);
+        }
+
+        .status-pill.is-closed::before,
+        .contact-status.is-closed .contact-status__dot {
+            background: #ff7a7a;
+            box-shadow: 0 0 14px rgba(255, 122, 122, 0.85);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 244, 227, 0.08);
+            border: 1px solid rgba(255, 244, 227, 0.16);
+            color: var(--cream);
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 17px;
+            height: 1px;
+            margin: 5px auto;
+            background: currentColor;
+            transition: transform 300ms var(--ease), opacity 300ms ease;
+        }
+
+        .menu-toggle.is-open span:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .menu-toggle.is-open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.is-open span:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        .section {
+            position: relative;
+            padding: clamp(5.5rem, 9vw, 9rem) clamp(1rem, 4vw, 3rem);
+            overflow: hidden;
+        }
+
+        .container {
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+            color: var(--gold-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.19em;
+            font-size: 0.73rem;
+            font-weight: 800;
+        }
+
+        .section-kicker::before {
+            content: "";
+            width: 32px;
+            height: 1px;
+            background: currentColor;
+            opacity: 0.7;
+        }
+
+        .section-title {
+            margin: 0;
+            max-width: 800px;
+            font-size: clamp(2.35rem, 6.2vw, 5.9rem);
+            line-height: 0.93;
+            letter-spacing: -0.075em;
+            font-weight: 850;
+        }
+
+        .section-copy {
+            margin: 1.25rem 0 0;
+            max-width: 620px;
+            color: var(--muted);
+            font-size: clamp(1rem, 1.7vw, 1.16rem);
+            line-height: 1.8;
+        }
+
+        .btn {
+            position: relative;
+            isolation: isolate;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            min-height: 50px;
+            padding: 0.94rem 1.18rem;
+            border-radius: 999px;
+            color: var(--cream);
+            line-height: 1;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            transition: transform 260ms var(--ease), border-color 260ms ease, background 260ms ease, box-shadow 260ms ease;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 260ms ease;
+            background: radial-gradient(circle at 50% 0%, rgba(255, 244, 227, 0.22), transparent 62%);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn:hover::before {
+            opacity: 1;
+        }
+        .btn:focus-visible,
+        .menu-filter:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        .review-btn:focus-visible,
+        .menu-toggle:focus-visible {
+            outline: 2px solid rgba(242, 205, 120, 0.9);
+            outline-offset: 4px;
+        }
+
+        .btn--primary {
+            background: linear-gradient(135deg, #f0c66f, #bb7c2f);
+            color: #160d08;
+            box-shadow: 0 18px 42px rgba(217, 164, 65, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+        }
+        .btn--primary:hover {
+            box-shadow: 0 22px 54px rgba(217, 164, 65, 0.38), 0 0 30px rgba(217, 164, 65, 0.2);
+        }
+
+        .btn--ghost {
+            border: 1px solid rgba(255, 244, 227, 0.22);
+            background: rgba(255, 244, 227, 0.06);
+            backdrop-filter: blur(14px);
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100svh;
+            display: grid;
+            align-items: center;
+            padding: 8rem clamp(1rem, 4vw, 3rem) 4rem;
+            overflow: hidden;
+            background: #0b0705;
+        }
+        .hero__bg {
+            position: absolute;
+            inset: -8% 0 -8%;
+            z-index: 0;
+            transform: translate3d(0, var(--hero-y, 0), 0) scale(1.04);
+            background-image:
+                linear-gradient(90deg, rgba(8, 5, 3, 0.88) 0%, rgba(8, 5, 3, 0.58) 43%, rgba(8, 5, 3, 0.78) 100%),
+                linear-gradient(180deg, rgba(8, 5, 3, 0.22), rgba(8, 5, 3, 0.95)),
+                url("https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=2200&q=82");
+            background-size: cover;
+            background-position: center;
+            will-change: transform;
+        }
+        .hero__aura {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at var(--mx, 50%) var(--my, 42%), rgba(217, 164, 65, 0.2), transparent 20rem),
+                radial-gradient(circle at 22% 28%, rgba(242, 205, 120, 0.16), transparent 24rem),
+                radial-gradient(circle at 82% 72%, rgba(201, 139, 116, 0.12), transparent 22rem);
+            animation: heroAura 9s var(--ease-soft) infinite alternate;
+        }
+        @keyframes heroAura {
+            from { opacity: 0.68; transform: translate3d(-1.5%, 0, 0) scale(1); }
+            to { opacity: 1; transform: translate3d(1.5%, -1%, 0) scale(1.03); }
+        }
+        .hero__particles {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: var(--size);
+            height: var(--size);
+            left: var(--x);
+            top: var(--y);
+            border-radius: 999px;
+            background: rgba(242, 205, 120, 0.38);
+            box-shadow: 0 0 18px rgba(242, 205, 120, 0.34);
+            opacity: 0;
+            animation: floatParticle var(--duration) linear infinite;
+            animation-delay: var(--delay);
+        }
+        @keyframes floatParticle {
+            0% { transform: translate3d(0, 18px, 0) scale(0.7); opacity: 0; }
+            12% { opacity: var(--opacity); }
+            78% { opacity: var(--opacity); }
+            100% { transform: translate3d(var(--drift), -86px, 0) scale(1); opacity: 0; }
+        }
+        .hero__inner {
+            position: relative;
+            z-index: 3;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            display: grid;
+            min-height: calc(100svh - 12rem);
+            align-items: center;
+        }
+        .hero__content {
+            max-width: 880px;
+            transform: translate3d(0, var(--content-y, 0), 0);
+            will-change: transform;
+        }
+        .hero__brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.1rem;
+            color: var(--gold-soft);
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            font-size: clamp(0.78rem, 1vw, 0.92rem);
+            font-weight: 900;
+        }
+        .hero__brand::before {
+            content: "";
+            width: 40px;
+            height: 1px;
+            background: currentColor;
+            box-shadow: 0 0 20px rgba(242, 205, 120, 0.7);
+        }
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(4rem, 13.4vw, 12.4rem);
+            line-height: 0.82;
+            letter-spacing: -0.1em;
+            font-weight: 900;
+            max-width: 1000px;
+            text-wrap: balance;
+            text-shadow: 0 26px 60px rgba(0, 0, 0, 0.38);
+        }
+        .hero__subtext {
+            margin: 1.35rem 0 0;
+            max-width: 610px;
+            color: rgba(255, 244, 227, 0.82);
+            font-size: clamp(1.08rem, 2.1vw, 1.45rem);
+            line-height: 1.55;
+        }
+        .hero__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            margin-top: 2.2rem;
+        }
+        .hero__scroll {
+            position: absolute;
+            left: 0;
+            bottom: clamp(0.2rem, 3vw, 2rem);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: rgba(255, 244, 227, 0.54);
+            font-size: 0.78rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+        .hero__scroll-line {
+            position: relative;
+            width: 1px;
+            height: 52px;
+            overflow: hidden;
+            background: rgba(255, 244, 227, 0.2);
+        }
+        .hero__scroll-line::after {
+            content: "";
+            position: absolute;
+            top: -60%;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: var(--gold-soft);
+            animation: scrollLine 1.9s var(--ease) infinite;
+        }
+        @keyframes scrollLine {
+            to { transform: translateY(180%); }
+        }
+
+        .about {
+            background: linear-gradient(180deg, rgba(10, 6, 4, 0), rgba(43, 26, 18, 0.46) 48%, rgba(10, 6, 4, 0)), var(--ink);
+        }
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: clamp(2rem, 6vw, 6rem);
+            align-items: center;
+        }
+        .story-copy {
+            display: grid;
+            gap: 1.2rem;
+            color: rgba(255, 244, 227, 0.76);
+            line-height: 1.85;
+            font-size: 1.03rem;
+        }
+        .story-copy p { margin: 0; }
+        .story-highlights {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-top: 1rem;
+        }
+        .story-highlights span {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.85rem 0;
+            border-top: 1px solid rgba(255, 244, 227, 0.13);
+            color: var(--latte);
+            font-weight: 780;
+        }
+        .story-highlights span::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 18px rgba(217, 164, 65, 0.65);
+        }
+        .story-visual {
+            position: relative;
+            min-height: 620px;
+            border-left: 1px solid rgba(255, 244, 227, 0.12);
+            padding-left: clamp(1.4rem, 4vw, 3rem);
+        }
+        .story-photo {
+            position: sticky;
+            top: 7rem;
+            height: min(68vh, 620px);
+            overflow: hidden;
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            isolation: isolate;
+            transform-style: preserve-3d;
+            transition: transform 450ms var(--ease), box-shadow 450ms ease;
+        }
+        .story-photo:hover {
+            transform: perspective(900px) rotateX(1.4deg) rotateY(-1.8deg) translateY(-6px);
+            box-shadow: 0 34px 100px rgba(0, 0, 0, 0.52);
+        }
+        .story-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: saturate(0.92) contrast(1.03);
+            transform: scale(1.04);
+            transition: transform 700ms var(--ease);
+        }
+        .story-photo:hover img { transform: scale(1.09); }
+        .story-photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent, rgba(9, 6, 4, 0.82));
+        }
+        .story-photo__caption {
+            position: absolute;
+            left: 1.3rem;
+            right: 1.3rem;
+            bottom: 1.25rem;
+            z-index: 2;
+            color: rgba(255, 244, 227, 0.84);
+            line-height: 1.55;
+        }
+
+        .difference {
+            background: radial-gradient(circle at 12% 12%, rgba(217, 164, 65, 0.1), transparent 22rem),
+                linear-gradient(180deg, rgba(10, 6, 4, 0.15), rgba(26, 16, 11, 0.82));
+        }
+        .difference-grid {
+            display: grid;
+            grid-template-columns: 0.88fr 1.12fr;
+            gap: clamp(2rem, 6vw, 5.5rem);
+            align-items: start;
+        }
+        .difference-list { display: grid; gap: 0; border-top: 1px solid rgba(255, 244, 227, 0.14); }
+        .difference-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1.2rem;
+            padding: 1.35rem 0;
+            border-bottom: 1px solid rgba(255, 244, 227, 0.14);
+            transform-style: preserve-3d;
+            transition: transform 320ms var(--ease), color 320ms ease;
+        }
+        .difference-item:hover { transform: translate3d(8px, -2px, 0); }
+        .difference-item__num { color: var(--gold-soft); font-size: 0.84rem; letter-spacing: 0.16em; padding-top: 0.28rem; }
+        .difference-item h3 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.7rem); letter-spacing: -0.04em; }
+        .difference-item p { margin: 0.45rem 0 0; color: rgba(255, 244, 227, 0.68); line-height: 1.65; }
+
+        .menu-section {
+            background: linear-gradient(180deg, rgba(26, 16, 11, 0.82), rgba(10, 6, 4, 0.96)), var(--ink);
+        }
+        .menu-head {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2rem;
+            align-items: end;
+        }
+        .menu-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            justify-content: flex-end;
+        }
+        .menu-filter {
+            padding: 0.72rem 1rem;
+            border: 1px solid rgba(255, 244, 227, 0.16);
+            border-radius: 999px;
+            background: rgba(255, 244, 227, 0.06);
+            color: rgba(255, 244, 227, 0.76);
+            transition: transform 260ms var(--ease), background 260ms ease, color 260ms ease, border-color 260ms ease;
+        }
+        .menu-filter:hover,
+        .menu-filter.is-active {
+            transform: translateY(-2px);
+            background: rgba(217, 164, 65, 0.16);
+            border-color: rgba(242, 205, 120, 0.38);
+            color: var(--cream);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 2.4rem;
+        }
+        .menu-card {
+            position: relative;
+            min-height: 230px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border: 1px solid rgba(255, 244, 227, 0.13);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(255, 244, 227, 0.1), rgba(255, 244, 227, 0.035)), rgba(255, 244, 227, 0.035);
+            box-shadow: 0 20px 64px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transition: opacity 260ms ease, transform 380ms var(--ease), border-color 320ms ease, background 320ms ease;
+            cursor: pointer;
+        }
+        .menu-card.is-hidden { display: none; }
+        .menu-card:hover {
+            transform: perspective(900px) rotateX(2.2deg) rotateY(-2.6deg) translateY(-8px);
+            border-color: rgba(242, 205, 120, 0.38);
+            background: linear-gradient(145deg, rgba(255, 244, 227, 0.14), rgba(217, 164, 65, 0.07)), rgba(255, 244, 227, 0.045);
+        }
+        .menu-card::before {
+            content: "";
+            position: absolute;
+            inset: auto -25% -45% auto;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(217, 164, 65, 0.18), transparent 62%);
+            transition: transform 420ms var(--ease), opacity 320ms ease;
+        }
+        .menu-card:hover::before { transform: translate3d(-26px, -24px, 0) scale(1.2); }
+        .menu-card__top { position: relative; z-index: 2; }
+        .menu-card__meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            color: var(--gold-soft);
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 850;
+        }
+        .menu-card h3 {
+            margin: 1rem 0 0;
+            font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+            line-height: 1.05;
+            letter-spacing: -0.055em;
+        }
+        .menu-card p {
+            position: relative;
+            z-index: 2;
+            margin: 1.2rem 0 0;
+            color: rgba(255, 244, 227, 0.68);
+            line-height: 1.7;
+        }
+        .menu-card__badge {
+            display: inline-flex;
+            width: max-content;
+            margin-top: 1.1rem;
+            padding: 0.5rem 0.72rem;
+            border-radius: 999px;
+            background: rgba(217, 164, 65, 0.18);
+            color: #ffe1a3;
+            font-size: 0.74rem;
+            font-weight: 850;
+            letter-spacing: 0.04em;
+        }
+
+        /* DISH PREVIEW MODAL */
+        .dish-preview-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1700;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 350ms ease, visibility 350ms ease;
+        }
+        .dish-preview-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .dish-preview-modal__backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 2, 1, 0.8);
+            backdrop-filter: blur(16px);
+        }
+        .dish-preview-modal__panel {
+            position: relative;
+            width: min(500px, 100%);
+            border-radius: 30px;
+            overflow: hidden;
+            background: #120b08;
+            border: 1px solid rgba(242, 205, 120, 0.24);
+            box-shadow: 0 32px 110px rgba(0, 0, 0, 0.62);
+            transform: translateY(20px) scale(0.95);
+            transition: transform 380ms var(--ease);
+        }
+        .dish-preview-modal.is-open .dish-preview-modal__panel {
+            transform: translateY(0) scale(1);
+        }
+        .dish-preview-modal__img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+        .dish-preview-modal__body {
+            padding: 1.5rem;
+        }
+        .dish-preview-modal__meta {
+            color: var(--gold-soft);
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .dish-preview-modal__body h3 {
+            font-size: 2rem;
+            letter-spacing: -0.05em;
+            margin: 0.5rem 0;
+        }
+        .dish-preview-modal__price {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--gold-soft);
+        }
+
+        .reviews {
+            background: radial-gradient(circle at 82% 12%, rgba(242, 205, 120, 0.09), transparent 26rem),
+                linear-gradient(180deg, rgba(10, 6, 4, 0.94), rgba(43, 26, 18, 0.6));
+        }
+        .reviews-layout {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: clamp(2rem, 6vw, 5rem);
+            align-items: center;
+        }
+        .rating-lockup {
+            margin-top: 2rem;
+            display: inline-grid;
+            gap: 0.4rem;
+        }
+        .rating-lockup strong {
+            font-size: clamp(3rem, 7vw, 5.2rem);
+            letter-spacing: -0.08em;
+            line-height: 0.9;
+        }
+        .rating-lockup span { color: rgba(255, 244, 227, 0.68); }
+
+        .review-shell {
+            position: relative;
+            min-height: 360px;
+            padding: clamp(1.2rem, 3vw, 2rem);
+            border: 1px solid rgba(255, 244, 227, 0.14);
+            border-radius: 28px;
+            background: rgba(255, 244, 227, 0.06);
+            backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .review-shell::before {
+            content: "";
+            position: absolute;
+            inset: -30% auto auto -20%;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(217, 164, 65, 0.16), transparent 62%);
+        }
+        .review-track { position: relative; min-height: 250px; }
+        .review-slide {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            align-content: center;
+            opacity: 0;
+            transform: translate3d(24px, 0, 0) scale(0.98);
+            transition: opacity 550ms var(--ease), transform 550ms var(--ease);
+            pointer-events: none;
+        }
+        .review-slide.is-active {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            pointer-events: auto;
+        }
+        .stars {
+            display: inline-flex;
+            gap: 0.25rem;
+            color: var(--gold-soft);
+            font-size: 1.15rem;
+        }
+        .review-slide.is-active .stars span {
+            animation: starPop 500ms var(--ease) both;
+        }
+        .stars span:nth-child(2) { animation-delay: 60ms; }
+        .stars span:nth-child(3) { animation-delay: 120ms; }
+        .stars span:nth-child(4) { animation-delay: 180ms; }
+        .stars span:nth-child(5) { animation-delay: 240ms; }
+        @keyframes starPop {
+            from { transform: translateY(8px) scale(0.45); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .review-quote {
+            margin: 1.4rem 0 0;
+            font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+            line-height: 1.02;
+            letter-spacing: -0.065em;
+            font-weight: 850;
+        }
+        .review-meta { margin-top: 1.3rem; color: rgba(255, 244, 227, 0.62); }
+        .review-controls {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.2rem;
+        }
+        .review-dots { display: flex; gap: 0.5rem; }
+        .review-dot {
+            width: 28px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 244, 227, 0.28);
+            transform: scaleX(0.3);
+            transform-origin: left center;
+            transition: transform 260ms var(--ease), background 260ms ease;
+            border: 0;
+            cursor: pointer;
+        }
+        .review-dot.is-active { transform: scaleX(1); background: var(--gold-soft); }
+        .review-arrows { display: flex; gap: 0.6rem; }
+        .review-btn {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(255, 244, 227, 0.08);
+            border: 1px solid rgba(255, 244, 227, 0.16);
+            color: var(--cream);
+            transition: transform 260ms var(--ease), background 260ms ease;
+        }
+        .review-btn:hover { transform: translateY(-2px); background: rgba(217, 164, 65, 0.16); }
+
+        .late-night {
+            min-height: 72vh;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(10, 6, 4, 0.62), rgba(5, 4, 6, 0.92)),
+                url("https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=2200&q=82");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .late-night::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(217, 164, 65, 0.22), transparent 32rem);
+            animation: pulseGlow 4.8s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            from { opacity: 0.52; transform: scale(0.98); }
+            to { opacity: 0.9; transform: scale(1.03); }
+        }
+        .late-night .section-title { margin-left: auto; margin-right: auto; }
+        .late-night .section-copy { margin-left: auto; margin-right: auto; }
+        .night-clock {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 2rem;
+            padding: 0.9rem 1.15rem;
+            border-radius: 999px;
+            background: rgba(5, 4, 6, 0.46);
+            border: 1px solid rgba(242, 205, 120, 0.28);
+            box-shadow: 0 0 44px rgba(217, 164, 65, 0.17);
+            backdrop-filter: blur(16px);
+            font-weight: 850;
+        }
+        .clock-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--gold-soft);
+            box-shadow: 0 0 18px rgba(242, 205, 120, 0.88);
+            animation: blink 1.25s ease-in-out infinite alternate;
+        }
+        @keyframes blink { to { opacity: 0.35; transform: scale(0.72); } }
+
+        .booking {
+            background: radial-gradient(circle at 80% 10%, rgba(217, 164, 65, 0.12), transparent 26rem),
+                linear-gradient(180deg, #090604, #1a100b 52%, #090604);
+        }
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 0.82fr 1.18fr;
+            gap: clamp(2rem, 6vw, 5rem);
+            align-items: start;
+        }
+        .booking-note {
+            margin-top: 2rem;
+            color: rgba(255, 244, 227, 0.7);
+            line-height: 1.8;
+            border-left: 1px solid rgba(242, 205, 120, 0.38);
+            padding-left: 1.1rem;
+        }
+        .booking-form {
+            padding: clamp(1.1rem, 3vw, 2rem);
+            border: 1px solid rgba(255, 244, 227, 0.14);
+            border-radius: 30px;
+            background: rgba(255, 244, 227, 0.06);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .field { position: relative; }
+        .field--wide { grid-column: 1 / -1; }
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            height: 60px;
+            border: 1px solid rgba(255, 244, 227, 0.14);
+            border-radius: 18px;
+            background: rgba(8, 5, 3, 0.46);
+            color: var(--cream);
+            padding: 1.3rem 1rem 0.5rem;
+            transition: border-color 260ms ease, background 260ms ease, box-shadow 260ms ease;
+            appearance: none;
+        }
+        .field textarea { height: auto; min-height: 100px; padding-top: 1.5rem; resize: vertical; }
+        .field select {
+            background-image: linear-gradient(45deg, transparent 50%, rgba(255, 244, 227, 0.8) 50%),
+                linear-gradient(135deg, rgba(255, 244, 227, 0.8) 50%, transparent 50%);
+            background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+        .field label {
+            position: absolute;
+            top: 1.1rem;
+            left: 1rem;
+            color: rgba(255, 244, 227, 0.58);
+            pointer-events: none;
+            transform-origin: left top;
+            transition: transform 220ms var(--ease), color 220ms ease;
+        }
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: rgba(242, 205, 120, 0.64);
+            background: rgba(8, 5, 3, 0.65);
+            box-shadow: 0 0 0 4px rgba(217, 164, 65, 0.1);
+        }
+        .field input:focus+label,
+        .field input:not(:placeholder-shown)+label,
+        .field select:focus+label,
+        .field select:valid+label,
+        .field textarea:focus+label,
+        .field textarea:not(:placeholder-shown)+label {
+            transform: translateY(-0.7rem) scale(0.76);
+            color: var(--gold-soft);
+        }
+        .field__error {
+            min-height: 1.15rem;
+            margin: 0.42rem 0 0 0.2rem;
+            color: #ffb3a7;
+            font-size: 0.78rem;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 220ms ease, transform 220ms ease;
+        }
+        .field.has-error input,
+        .field.has-error select,
+        .field.has-error textarea {
+            border-color: rgba(255, 134, 118, 0.76);
+        }
+        .field.has-error .field__error {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .form-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .form-trust { color: rgba(255, 244, 227, 0.58); font-size: 0.88rem; }
+
+        .gallery {
+            background: linear-gradient(180deg, rgba(10, 6, 4, 0.95), rgba(26, 16, 11, 0.72));
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr 1fr;
+            grid-auto-rows: 220px;
+            gap: 1rem;
+            margin-top: 2.4rem;
+        }
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 26px;
+            background: rgba(255, 244, 227, 0.06);
+            min-height: 210px;
+            transform-style: preserve-3d;
+            transition: transform 380ms var(--ease), box-shadow 380ms ease;
+            cursor: pointer;
+        }
+        .gallery-item:nth-child(1) { grid-row: span 2; }
+        .gallery-item:nth-child(4) { grid-column: span 2; }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: saturate(0.9) contrast(1.02);
+            transform: scale(1.04);
+            transition: transform 700ms var(--ease), filter 700ms ease;
+        }
+        .gallery-item::after {
+            content: attr(data-label);
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.2rem;
+            color: var(--cream);
+            font-weight: 850;
+            background: linear-gradient(180deg, transparent 38%, rgba(8, 5, 3, 0.82));
+            opacity: 0;
+            transition: opacity 320ms ease;
+        }
+        .gallery-item:hover {
+            transform: perspective(900px) rotateX(1.8deg) rotateY(-1.8deg) translateY(-6px);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+        }
+        .gallery-item:hover img { transform: scale(1.12); filter: saturate(1.03) contrast(1.08); }
+        .gallery-item:hover::after { opacity: 1; }
+
+        /* LIGHTBOX */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 1800;
+            display: grid;
+            place-items: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 350ms ease, visibility 350ms ease;
+        }
+        .lightbox.is-open { opacity: 1; visibility: visible; }
+        .lightbox__backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 2, 1, 0.9);
+            backdrop-filter: blur(20px);
+        }
+        .lightbox__content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 40px 140px rgba(0, 0, 0, 0.7);
+            transform: scale(0.9);
+            transition: transform 400ms var(--ease);
+        }
+        .lightbox.is-open .lightbox__content { transform: scale(1); }
+        .lightbox__content img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 20px;
+        }
+        .lightbox__close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 1.4rem;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 2;
+        }
+        .lightbox__caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem 1.5rem;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .contact {
+            background: radial-gradient(circle at 28% 18%, rgba(217, 164, 65, 0.1), transparent 24rem),
+                linear-gradient(180deg, rgba(26, 16, 11, 0.72), #080504);
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: clamp(2rem, 6vw, 5rem);
+            align-items: stretch;
+        }
+        .contact-list { display: grid; gap: 1.1rem; margin-top: 2rem; }
+        .contact-line { padding: 1rem 0; border-top: 1px solid rgba(255, 244, 227, 0.14); }
+        .contact-line:last-child { border-bottom: 1px solid rgba(255, 244, 227, 0.14); }
+        .contact-line span {
+            display: block;
+            color: var(--gold-soft);
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 0.42rem;
+        }
+        .contact-line strong,
+        .contact-line a { font-size: clamp(1.05rem, 2vw, 1.32rem); line-height: 1.45; }
+        .contact-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 1.4rem;
+            color: rgba(255, 244, 227, 0.82);
+            font-weight: 850;
+        }
+        .map {
+            position: relative;
+            min-height: 460px;
+            border: 1px solid rgba(255, 244, 227, 0.14);
+            border-radius: 30px;
+            overflow: hidden;
+            background:
+                linear-gradient(rgba(255, 244, 227, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 244, 227, 0.055) 1px, transparent 1px),
+                radial-gradient(circle at 52% 48%, rgba(217, 164, 65, 0.2), transparent 18rem),
+                #120b08;
+            background-size: 42px 42px, 42px 42px, auto, auto;
+            box-shadow: var(--shadow);
+        }
+        .map__route {
+            position: absolute;
+            inset: 17% 12%;
+            border: 1px solid rgba(242, 205, 120, 0.3);
+            border-left: 0;
+            border-bottom: 0;
+            border-radius: 0 999px 0 0;
+            transform: rotate(-8deg);
+        }
+        .map__pin {
+            position: absolute;
+            left: 51%;
+            top: 47%;
+            width: 22px;
+            height: 22px;
+            border-radius: 50% 50% 50% 0;
+            background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+            transform: translate(-50%, -50%) rotate(-45deg);
+            box-shadow: 0 0 34px rgba(217, 164, 65, 0.62);
+            animation: pinPulse 2.4s ease-in-out infinite;
+        }
+        .map__pin::after {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border-radius: 50%;
+            background: #170e09;
+        }
+        @keyframes pinPulse {
+            50% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.1); opacity: 0.86; }
+        }
+        .map__label {
+            position: absolute;
+            left: 50%;
+            top: calc(47% + 42px);
+            transform: translateX(-50%);
+            width: min(310px, calc(100% - 2rem));
+            padding: 1rem;
+            border: 1px solid rgba(255, 244, 227, 0.15);
+            border-radius: 18px;
+            background: rgba(8, 5, 3, 0.66);
+            backdrop-filter: blur(14px);
+            text-align: center;
+            line-height: 1.55;
+        }
+
+        .footer {
+            padding: 2.6rem clamp(1rem, 4vw, 3rem);
+            background: #080504;
+            border-top: 1px solid rgba(255, 244, 227, 0.11);
+        }
+        .footer__inner {
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 2rem;
+            align-items: center;
+            color: rgba(255, 244, 227, 0.66);
+        }
+        .footer__brand strong { display: block; color: var(--cream); font-size: 1.1rem; letter-spacing: -0.04em; }
+        .footer__brand span { display: block; margin-top: 0.35rem; }
+        .footer__links,
+        .footer__social { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 32px, 0) scale(0.98);
+            transition: opacity 760ms var(--ease), transform 760ms var(--ease);
+            transition-delay: var(--delay, 0ms);
+            will-change: transform, opacity;
+        }
+        .reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+        .toast {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 1700;
+            display: grid;
+            gap: 0.7rem;
+            pointer-events: none;
+        }
+        .toast__item {
+            min-width: min(360px, calc(100vw - 2rem));
+            padding: 1rem 1.1rem;
+            border: 1px solid rgba(242, 205, 120, 0.28);
+            border-radius: 18px;
+            background: rgba(12, 7, 5, 0.86);
+            color: var(--cream);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(18px);
+            transform: translate3d(20px, 0, 0);
+            opacity: 0;
+            animation: toastIn 4s var(--ease) forwards;
+        }
+        @keyframes toastIn {
+            0% { transform: translate3d(20px, 0, 0); opacity: 0; }
+            12%,
+            82% { transform: translate3d(0, 0, 0); opacity: 1; }
+            100% { transform: translate3d(14px, 0, 0); opacity: 0; }
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1600;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 320ms ease, visibility 320ms ease;
+        }
+        .modal.is-open { opacity: 1; visibility: visible; }
+        .modal__backdrop { position: absolute; inset: 0; background: rgba(3, 2, 1, 0.74); backdrop-filter: blur(12px); }
+        .modal__panel {
+            position: relative;
+            width: min(460px, 100%);
+            padding: 2rem;
+            border: 1px solid rgba(242, 205, 120, 0.24);
+            border-radius: 30px;
+            background: radial-gradient(circle at 50% 0%, rgba(217, 164, 65, 0.16), transparent 18rem), #120b08;
+            box-shadow: 0 32px 110px rgba(0, 0, 0, 0.62);
+            transform: translateY(22px) scale(0.96);
+            transition: transform 360ms var(--ease);
+            text-align: center;
+        }
+        .modal.is-open .modal__panel { transform: translateY(0) scale(1); }
+        .modal__icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 1.2rem;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #120b08;
+            background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+            box-shadow: 0 0 40px rgba(217, 164, 65, 0.34);
+            animation: modalIcon 700ms var(--ease) both;
+        }
+        @keyframes modalIcon {
+            from { transform: scale(0.45) rotate(-18deg); opacity: 0; }
+            to { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .modal h3 { margin: 0; font-size: 2rem; letter-spacing: -0.06em; }
+        .modal p { margin: 0.85rem 0 1.4rem; color: rgba(255, 244, 227, 0.7); line-height: 1.7; }
+
+        @media (max-width: 980px) {
+            .nav__links {
+                position: fixed;
+                inset: 0 0 0 auto;
+                width: min(420px, 88vw);
+                padding: 7rem 1.5rem 2rem;
+                display: grid;
+                align-content: start;
+                gap: 1.2rem;
+                background: rgba(10, 6, 4, 0.9);
+                backdrop-filter: blur(22px);
+                border-left: 1px solid rgba(255, 244, 227, 0.12);
+                transform: translateX(100%);
+                transition: transform 360ms var(--ease);
+                font-size: 1.2rem;
+            }
+            .nav__links.is-open { transform: translateX(0); }
+            .menu-toggle { display: block; }
+            .status-pill { display: none; }
+            .story-grid,
+            .difference-grid,
+            .reviews-layout,
+            .booking-grid,
+            .contact-grid { grid-template-columns: 1fr; }
+            .story-visual { min-height: auto; border-left: 0; padding-left: 0; }
+            .story-photo { position: relative; top: auto; height: 520px; }
+            .menu-head { grid-template-columns: 1fr; align-items: start; }
+            .menu-filters { justify-content: flex-start; }
+            .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gallery-item:nth-child(1),
+            .gallery-item:nth-child(4) { grid-column: auto; grid-row: auto; }
+            .late-night { background-attachment: scroll; }
+            .footer__inner { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .site-header { padding-left: 0.9rem; padding-right: 0.9rem; }
+            .brand__tag { display: none; }
+            .hero { padding-top: 7rem; }
+            .hero__inner { min-height: calc(100svh - 11rem); }
+            .hero h1 { font-size: clamp(4.15rem, 21vw, 7.2rem); }
+            .hero__actions,
+            .form-footer { align-items: stretch; flex-direction: column; }
+            .btn { width: 100%; }
+            .section { padding-top: 4.6rem; padding-bottom: 4.6rem; }
+            .story-highlights,
+            .menu-grid,
+            .form-grid,
+            .gallery-grid { grid-template-columns: 1fr; }
+            .story-photo { height: 420px; border-radius: 22px; }
+            .menu-card { min-height: 210px; }
+            .review-shell { min-height: 390px; }
+            .review-quote { font-size: clamp(1.8rem, 10vw, 2.75rem); }
+            .gallery-grid { grid-auto-rows: 260px; }
+            .map { min-height: 380px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.001ms !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader" aria-hidden="true">
+        <div class="loader__mark">
+            <div class="loader__ring"></div>
+            <div class="loader__name">Friends' Caffe</div>
+        </div>
+    </div>
+
+    <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <header class="site-header" id="siteHeader">
+        <nav class="nav" aria-label="Primary navigation">
+            <a href="#hero" class="brand" aria-label="Friends' Caffe home">
+                <span class="brand__seal">FC</span>
+                <span class="brand__text">
+                    <span class="brand__name">Friends' Caffe</span>
+                    <span class="brand__tag">Teen Hath Naka</span>
+                </span>
+            </a>
+            <div class="nav__links" id="navLinks">
+                <a href="#story">Story</a>
+                <a href="#difference">Why Us</a>
+                <a href="#menu">Menu</a>
+                <a href="#reviews">Reviews</a>
+                <a href="#gallery">Gallery</a>
+                <a href="#booking">Book</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div class="nav__action">
+                <span class="status-pill" id="navStatus">Checking hours</span>
+                <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section hero" id="hero" aria-label="Friends' Caffe hero">
+            <div class="hero__bg" id="heroBg" aria-hidden="true"></div>
+            <div class="hero__aura" id="heroAura" aria-hidden="true"></div>
+            <div class="hero__particles" id="particles" aria-hidden="true"></div>
+            <div class="hero__inner">
+                <div class="hero__content" id="heroContent">
+                    <div class="hero__brand reveal">Friends' Caffe</div>
+                    <h1 class="reveal" style="--delay: 90ms;">Escape the Noise.</h1>
+                    <p class="hero__subtext reveal" style="--delay: 180ms;">A cozy café experience open till 1 AM in Teen Hath Naka, Thane West.</p>
+                    <div class="hero__actions reveal" style="--delay: 260ms;">
+                        <a href="#booking" class="btn btn--primary">Book Table</a>
+                        <a href="#menu" class="btn btn--ghost">Explore Menu</a>
+                    </div>
+                </div>
+                <div class="hero__scroll" aria-hidden="true">
+                    <span class="hero__scroll-line"></span>
+                    <span>Scroll</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section about" id="story">
+            <div class="container story-grid">
+                <div>
+                    <span class="section-kicker reveal">Our Story</span>
+                    <h2 class="section-title reveal" style="--delay: 90ms;">A hidden gem built for unhurried coffee.</h2>
+                </div>
+                <div class="story-copy reveal" style="--delay: 170ms;">
+                    <p>Friends' Caffe is the kind of place you find once and keep returning to. Warm lights, familiar faces, strong brews, and food that feels comforting without feeling ordinary.</p>
+                    <p>We are open late for after-work conversations, study sessions, first dates, solo coffee breaks, and anyone who wants a peaceful table after the city gets loud.</p>
+                    <p>Inclusive by design, LGBTQ+ friendly by culture, and priced so a good café night never feels out of reach.</p>
+                    <div class="story-highlights">
+                        <span>Cozy hidden gem</span>
+                        <span>Open till 1 AM</span>
+                        <span>Inclusive space</span>
+                        <span>₹200-₹400 comfort</span>
+                    </div>
+                </div>
+            </div>
+            <div class="container story-visual reveal" style="--delay: 220ms;">
+                <figure class="story-photo tilt-card">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1500&q=82" alt="Warm cafe table with coffee and cozy seating" loading="lazy">
+                    <figcaption class="story-photo__caption">A calm table, a warm cup, and service that keeps the evening moving.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="section difference" id="difference">
+            <div class="container difference-grid">
+                <div>
+                    <span class="section-kicker reveal">Better Experience</span>
+                    <h2 class="section-title reveal" style="--delay: 80ms;">Why People Choose Us</h2>
+                    <p class="section-copy reveal" style="--delay: 160ms;">Premium should not mean packed rooms, slow service, and inconsistent visits. Friends' Caffe is designed around what customers actually remember: calm, speed, comfort, and value.</p>
+                </div>
+                <div class="difference-list">
+                    <article class="difference-item reveal" style="--delay: 80ms;">
+                        <span class="difference-item__num">01</span>
+                        <div><h3>No long waiting</h3><p>Quick table attention and a focused menu keep your plan moving without rushing your conversation.</p></div>
+                    </article>
+                    <article class="difference-item reveal" style="--delay: 160ms;">
+                        <span class="difference-item__num">02</span>
+                        <div><h3>Comfortable seating</h3><p>Settle into a café made for long coffee breaks, late-night food, and unforced comfort.</p></div>
+                    </article>
+                    <article class="difference-item reveal" style="--delay: 240ms;">
+                        <span class="difference-item__num">03</span>
+                        <div><h3>Peaceful environment</h3><p>Warm ambience and softer energy for people who want a real escape, not a crowded backdrop.</p></div>
+                    </article>
+                    <article class="difference-item reveal" style="--delay: 320ms;">
+                        <span class="difference-item__num">04</span>
+                        <div><h3>Consistent quality</h3><p>Strong coffee, reliable comfort food, and the same welcoming feeling every visit.</p></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section menu-section" id="menu">
+            <div class="container">
+                <div class="menu-head">
+                    <div>
+                        <span class="section-kicker reveal">Menu</span>
+                        <h2 class="section-title reveal" style="--delay: 90ms;">Comfort food, strong coffee, honest prices.</h2>
+                        <p class="section-copy reveal" style="--delay: 170ms;">Filter by craving. Click any dish to preview. The ₹299 Breakfast Combo is our best value pick.</p>
+                    </div>
+                    <div class="menu-filters reveal" style="--delay: 220ms;" role="tablist" aria-label="Menu filters">
+                        <button class="menu-filter is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+                        <button class="menu-filter" data-filter="breakfast" role="tab" aria-selected="false">Breakfast</button>
+                        <button class="menu-filter" data-filter="pasta" role="tab" aria-selected="false">Pasta</button>
+                        <button class="menu-filter" data-filter="coffee" role="tab" aria-selected="false">Coffee</button>
+                        <button class="menu-filter" data-filter="desserts" role="tab" aria-selected="false">Desserts</button>
+                    </div>
+                </div>
+                <div class="menu-grid" id="menuGrid">
+                    <article class="menu-card reveal tilt-card" data-category="breakfast" data-name="Breakfast Combo" data-price="299" data-img="https://images.unsplash.com/photo-1533089860892-a9b9a5a5a5a5?auto=format&fit=crop&w=600&q=82" data-desc="Eggs or veg toast, crisp side, and a hot coffee for a complete café start." style="--delay: 80ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Breakfast</span><strong>₹299</strong></div><h3>Breakfast Combo</h3><span class="menu-card__badge">Best Value</span></div>
+                        <p>Eggs or veg toast, crisp side, and a hot coffee for a complete café start.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="breakfast" data-name="Loaded Masala Omelette" data-price="240" data-img="https://images.unsplash.com/photo-1482049016688-2d3a1b311543?auto=format&fit=crop&w=600&q=82" data-desc="Fluffy eggs, onions, chilli, herbs, toasted bread, and a clean café finish." style="--delay: 140ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Breakfast</span><strong>₹240</strong></div><h3>Loaded Masala Omelette</h3></div>
+                        <p>Fluffy eggs, onions, chilli, herbs, toasted bread, and a clean café finish.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="pasta" data-name="Creamy Alfredo Pasta" data-price="360" data-img="https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=600&q=82" data-desc="Silky white sauce, parmesan notes, herbs, and enough comfort for two forks." style="--delay: 200ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Pasta</span><strong>₹360</strong></div><h3>Creamy Alfredo Pasta</h3></div>
+                        <p>Silky white sauce, parmesan notes, herbs, and enough comfort for two forks.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="pasta" data-name="Arrabbiata Heat" data-price="340" data-img="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=600&q=82" data-desc="Tomato, garlic, chilli, olive oil, and a bright kick that still feels balanced." style="--delay: 260ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Pasta</span><strong>₹340</strong></div><h3>Arrabbiata Heat</h3></div>
+                        <p>Tomato, garlic, chilli, olive oil, and a bright kick that still feels balanced.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="coffee" data-name="Signature Cold Coffee" data-price="190" data-img="https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=82" data-desc="Chilled, creamy, bold, and built for Thane evenings that need momentum." style="--delay: 320ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Coffee</span><strong>₹190</strong></div><h3>Signature Cold Coffee</h3></div>
+                        <p>Chilled, creamy, bold, and built for Thane evenings that need momentum.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="coffee" data-name="Classic Cappuccino" data-price="160" data-img="https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=82" data-desc="Strong espresso, smooth foam, warm cup, and the kind of balance regulars trust." style="--delay: 380ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Coffee</span><strong>₹160</strong></div><h3>Classic Cappuccino</h3></div>
+                        <p>Strong espresso, smooth foam, warm cup, and the kind of balance regulars trust.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="desserts" data-name="Chocolate Brownie" data-price="220" data-img="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=82" data-desc="Dense, warm, chocolate-rich, and best paired with a bitter coffee finish." style="--delay: 440ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Desserts</span><strong>₹220</strong></div><h3>Chocolate Brownie</h3></div>
+                        <p>Dense, warm, chocolate-rich, and best paired with a bitter coffee finish.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="desserts" data-name="Cheesecake Slice" data-price="260" data-img="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=82" data-desc="Creamy, light, not too sweet, and perfect for an after-dinner café stop." style="--delay: 500ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Desserts</span><strong>₹260</strong></div><h3>Cheesecake Slice</h3></div>
+                        <p>Creamy, light, not too sweet, and perfect for an after-dinner café stop.</p>
+                    </article>
+                    <article class="menu-card reveal tilt-card" data-category="coffee" data-name="Mocha Comfort" data-price="210" data-img="https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=82" data-desc="Espresso and chocolate layered into a late-night drink with soft sweetness." style="--delay: 560ms;">
+                        <div class="menu-card__top"><div class="menu-card__meta"><span>Coffee</span><strong>₹210</strong></div><h3>Mocha Comfort</h3></div>
+                        <p>Espresso and chocolate layered into a late-night drink with soft sweetness.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dish Preview Modal -->
+        <div class="dish-preview-modal" id="dishPreviewModal" aria-hidden="true">
+            <div class="dish-preview-modal__backdrop" data-close-dish-preview></div>
+            <div class="dish-preview-modal__panel">
+                <img src="" alt="" id="dishPreviewImg" class="dish-preview-modal__img">
+                <div class="dish-preview-modal__body">
+                    <div class="dish-preview-modal__meta" id="dishPreviewMeta"></div>
+                    <h3 id="dishPreviewName"></h3>
+                    <p id="dishPreviewDesc" style="color: rgba(255,244,227,0.7); line-height: 1.7; margin: 0.5rem 0;"></p>
+                    <div class="dish-preview-modal__price" id="dishPreviewPrice"></div>
+                    <button class="btn btn--ghost" style="margin-top: 1rem; width: 100%;" data-close-dish-preview>Close Preview</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="section reviews" id="reviews">
+            <div class="container reviews-layout">
+                <div>
+                    <span class="section-kicker reveal">Reviews</span>
+                    <h2 class="section-title reveal" style="--delay: 90ms;">Trusted by coffee people.</h2>
+                    <p class="section-copy reveal" style="--delay: 170ms;">Rated 4.7★ by 230+ reviewers for coffee, ambience, affordability, and a calmer café experience.</p>
+                    <div class="rating-lockup reveal" style="--delay: 240ms;"><strong>4.7★</strong><span>230+ public reviews</span></div>
+                </div>
+                <div class="review-shell reveal tilt-card" style="--delay: 240ms;">
+                    <div class="review-track" id="reviewTrack" aria-live="polite">
+                        <article class="review-slide is-active"><div class="stars" aria-label="5 star rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="review-quote">"Coffee was fire 🔥"</p><p class="review-meta">Aarav M. · late-night coffee run</p></article>
+                        <article class="review-slide"><div class="stars" aria-label="5 star rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="review-quote">"Hidden gem in Thane."</p><p class="review-meta">Riya S. · pasta and cold coffee</p></article>
+                        <article class="review-slide"><div class="stars" aria-label="5 star rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="review-quote">"Finally a calm place that does not make you wait forever."</p><p class="review-meta">Neel P. · weekend walk-in</p></article>
+                        <article class="review-slide"><div class="stars" aria-label="5 star rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="review-quote">"Affordable, cozy, and genuinely welcoming."</p><p class="review-meta">Sam K. · regular table for two</p></article>
+                    </div>
+                    <div class="review-controls">
+                        <div class="review-dots" id="reviewDots" aria-label="Review carousel pagination"></div>
+                        <div class="review-arrows">
+                            <button class="review-btn" id="reviewPrev" aria-label="Previous review">‹</button>
+                            <button class="review-btn" id="reviewNext" aria-label="Next review">›</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section late-night" id="late-night">
+            <div class="container">
+                <span class="section-kicker reveal">Late Night Café</span>
+                <h2 class="section-title reveal" style="--delay: 90ms;">Still Awake? So Are We.</h2>
+                <p class="section-copy reveal" style="--delay: 170ms;">Open till 1 AM for the conversations, cravings, and coffee plans that start after everyone else shuts down.</p>
+                <div class="night-clock reveal" style="--delay: 240ms;"><span class="clock-dot"></span><span id="clockText">Open till 1 AM</span></div>
+            </div>
+        </section>
+
+        <section class="section booking" id="booking">
+            <div class="container booking-grid">
+                <div>
+                    <span class="section-kicker reveal">Book A Table</span>
+                    <h2 class="section-title reveal" style="--delay: 90ms;">Reserve the calm before you arrive.</h2>
+                    <p class="section-copy reveal" style="--delay: 170ms;">Tell us when you are coming. We will keep it simple, fast, and comfortable.</p>
+                    <p class="booking-note reveal" style="--delay: 240ms;">Walk-ins are welcome. Booking helps us keep wait times low and your café plan smooth, especially after dinner hours.</p>
+                </div>
+                <form class="booking-form reveal" id="bookingForm" novalidate style="--delay: 240ms;">
+                    <div class="form-grid">
+                        <div class="field field--wide" data-field="name">
+                            <input id="name" name="name" type="text" placeholder=" " autocomplete="name" required>
+                            <label for="name">Full Name</label>
+                            <p class="field__error">Please enter your name.</p>
+                        </div>
+                        <div class="field" data-field="phone">
+                            <input id="phone" name="phone" type="tel" placeholder=" " autocomplete="tel" inputmode="tel" required>
+                            <label for="phone">Phone Number</label>
+                            <p class="field__error">Enter a valid 10-digit phone number.</p>
+                        </div>
+                        <div class="field" data-field="email">
+                            <input id="email" name="email" type="email" placeholder=" " autocomplete="email">
+                            <label for="email">Email (optional)</label>
+                            <p class="field__error">Enter a valid email address.</p>
+                        </div>
+                        <div class="field" data-field="date">
+                            <input id="date" name="date" type="date" placeholder=" " required>
+                            <label for="date">Date</label>
+                            <p class="field__error">Choose today or a future date.</p>
+                        </div>
+                        <div class="field" data-field="time">
+                            <input id="time" name="time" type="time" placeholder=" " required>
+                            <label for="time">Time</label>
+                            <p class="field__error">Pick a time between 8 AM and 1 AM.</p>
+                        </div>
+                        <div class="field" data-field="guests">
+                            <select id="guests" name="guests" required>
+                                <option value="" selected disabled></option>
+                                <option value="1">1 guest</option>
+                                <option value="2">2 guests</option>
+                                <option value="3">3 guests</option>
+                                <option value="4">4 guests</option>
+                                <option value="5">5 guests</option>
+                                <option value="6">6 guests</option>
+                                <option value="7">7+ guests</option>
+                            </select>
+                            <label for="guests">Guests</label>
+                            <p class="field__error">Select your group size.</p>
+                        </div>
+                        <div class="field field--wide" data-field="requests">
+                            <textarea id="requests" name="requests" placeholder=" " rows="2"></textarea>
+                            <label for="requests">Special Requests (optional)</label>
+                        </div>
+                    </div>
+                    <div class="form-footer">
+                        <span class="form-trust">Fast confirmation. No payment required.</span>
+                        <button class="btn btn--primary" type="submit">Confirm Booking</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="section gallery" id="gallery">
+            <div class="container">
+                <span class="section-kicker reveal">Ambience</span>
+                <h2 class="section-title reveal" style="--delay: 90ms;">Warm corners for coffee that lasts longer.</h2>
+                <p class="section-copy reveal" style="--delay: 170ms;">A gallery of the mood we care about most: quiet glow, relaxed tables, and food that feels like a break. Click any image to view it larger.</p>
+                <div class="gallery-grid">
+                    <figure class="gallery-item reveal" data-label="Cozy coffee corners" data-full-img="https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1400&q=90" style="--delay: 80ms;"><img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=900&q=82" alt="Cozy cafe interior with warm light" loading="lazy"></figure>
+                    <figure class="gallery-item reveal" data-label="Strong coffee" data-full-img="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1400&q=90" style="--delay: 150ms;"><img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=82" alt="Fresh coffee being poured" loading="lazy"></figure>
+                    <figure class="gallery-item reveal" data-label="Comfort food" data-full-img="https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1400&q=90" style="--delay: 220ms;"><img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=82" alt="Pasta served in a cafe" loading="lazy"></figure>
+                    <figure class="gallery-item reveal" data-label="Late night tables" data-full-img="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=90" style="--delay: 290ms;"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1300&q=82" alt="Cafe counter at night" loading="lazy"></figure>
+                    <figure class="gallery-item reveal" data-label="Dessert break" data-full-img="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1400&q=90" style="--delay: 360ms;"><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=82" alt="Chocolate brownie dessert" loading="lazy"></figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lightbox -->
+        <div class="lightbox" id="lightbox" aria-hidden="true">
+            <div class="lightbox__backdrop" data-close-lightbox></div>
+            <div class="lightbox__content">
+                <button class="lightbox__close" data-close-lightbox aria-label="Close lightbox">✕</button>
+                <img src="" alt="" id="lightboxImg">
+                <div class="lightbox__caption" id="lightboxCaption"></div>
+            </div>
+        </div>
+
+        <section class="section contact" id="contact">
+            <div class="container contact-grid">
+                <div>
+                    <span class="section-kicker reveal">Visit</span>
+                    <h2 class="section-title reveal" style="--delay: 90ms;">Find your table in Thane West.</h2>
+                    <p class="section-copy reveal" style="--delay: 170ms;">Drop by for coffee, pasta, dessert, or a late-night plan that needs a calmer place.</p>
+                    <div class="contact-status reveal" id="contactStatus" style="--delay: 220ms;"><span class="contact-status__dot"></span><span>Checking hours</span></div>
+                    <div class="contact-list">
+                        <div class="contact-line reveal" style="--delay: 260ms;"><span>Address</span><strong>Friends' Caffe, Teen Hath Naka, Thane West</strong></div>
+                        <div class="contact-line reveal" style="--delay: 320ms;"><span>Phone</span><a href="tel:+919876543210">+91 98765 43210</a></div>
+                        <div class="contact-line reveal" style="--delay: 380ms;"><span>Hours</span><strong>8 AM - 1 AM daily</strong></div>
+                    </div>
+                </div>
+                <div class="map reveal" style="--delay: 260ms;" role="img" aria-label="Map placeholder showing Friends' Caffe at Teen Hath Naka, Thane West">
+                    <div class="map__route"></div>
+                    <div class="map__pin"></div>
+                    <div class="map__label"><strong>Friends' Caffe</strong><br>Teen Hath Naka, Thane West<br>Cozy, quick, open late.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer__inner">
+            <div class="footer__brand"><strong>Friends' Caffe</strong><span>Escape the Noise. Find Your Coffee.</span></div>
+            <div class="footer__links" aria-label="Footer navigation">
+                <a href="#story">Story</a><a href="#menu">Menu</a><a href="#booking">Book</a><a href="#contact">Visit</a>
+            </div>
+            <div class="footer__social" aria-label="Social links">
+                <a href="#" aria-label="Instagram">Instagram</a><a href="#" aria-label="Facebook">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal" id="successModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+        <div class="modal__backdrop" data-close-modal></div>
+        <div class="modal__panel">
+            <div class="modal__icon" aria-hidden="true">✓</div>
+            <h3 id="modalTitle">Table request received</h3>
+            <p id="modalCopy">We will call you shortly to confirm your table at Friends' Caffe.</p>
+            <button class="btn btn--primary" data-close-modal>Perfect</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const loader = document.getElementById('loader');
+        const header = document.getElementById('siteHeader');
+        const progressBar = document.getElementById('progressBar');
+        const heroBg = document.getElementById('heroBg');
+        const heroContent = document.getElementById('heroContent');
+        const heroAura = document.getElementById('heroAura');
+        const particles = document.getElementById('particles');
+        const navLinks = document.getElementById('navLinks');
+        const menuToggle = document.getElementById('menuToggle');
+        const toast = document.getElementById('toast');
+        const modal = document.getElementById('successModal');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+        const dishPreviewModal = document.getElementById('dishPreviewModal');
+        const STORAGE_KEY = 'friends_caffe_bookings';
+
+        // ── Loader ──
+        window.addEventListener('load', () => {
+            setTimeout(() => loader.classList.add('is-hidden'), 520);
+            setTimeout(() => loader.remove(), 1500);
+        });
+
+        function clamp(value, min, max) { return Math.min(Math.max(value, min), max); }
+
+        // ── Scroll Effects ──
+        function updateScrollEffects() {
+            const scrollY = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? scrollY / docHeight : 0;
+            progressBar.style.transform = `scaleX(${progress})`;
+            header.classList.toggle('is-scrolled', scrollY > 16);
+            if (!prefersReducedMotion) {
+                const heroOffset = clamp(scrollY * 0.22, 0, 120);
+                const contentOffset = clamp(scrollY * -0.08, -60, 0);
+                heroBg.style.setProperty('--hero-y', `${heroOffset}px`);
+                heroContent.style.setProperty('--content-y', `${contentOffset}px`);
+            }
+        }
+
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => { updateScrollEffects();
+                    ticking = false; });
+                ticking = true;
+            }
+        }, { passive: true });
+        updateScrollEffects();
+
+        // ── Reveal Observer ──
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) { entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target); }
+            });
+        }, { threshold: 0.16, rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+        // ── Particles ──
+        function buildParticles() {
+            if (prefersReducedMotion || window.innerWidth < 680) return;
+            const count = 28;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < count; i += 1) {
+                const dot = document.createElement('span');
+                dot.className = 'particle';
+                dot.style.setProperty('--x', `${Math.random() * 100}%`);
+                dot.style.setProperty('--y', `${38 + Math.random() * 58}%`);
+                dot.style.setProperty('--size', `${2 + Math.random() * 4}px`);
+                dot.style.setProperty('--duration', `${8 + Math.random() * 8}s`);
+                dot.style.setProperty('--delay', `${Math.random() * -12}s`);
+                dot.style.setProperty('--drift', `${-36 + Math.random() * 72}px`);
+                dot.style.setProperty('--opacity', `${0.18 + Math.random() * 0.42}`);
+                fragment.appendChild(dot);
+            }
+            particles.appendChild(fragment);
+        }
+        buildParticles();
+
+        // ── Aura Cursor Tracking ──
+        document.addEventListener('pointermove', (event) => {
+            if (prefersReducedMotion || window.innerWidth < 700) return;
+            heroAura.style.setProperty('--mx', `${(event.clientX / window.innerWidth) * 100}%`);
+            heroAura.style.setProperty('--my', `${(event.clientY / window.innerHeight) * 100}%`);
+        }, { passive: true });
+
+        // ── Smooth Anchor Scroll ──
+        document.querySelectorAll('a[href^="#"]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                const href = link.getAttribute('href');
+                if (href === '#') { event.preventDefault(); return; }
+                const target = document.querySelector(href);
+                if (!target) return;
+                event.preventDefault();
+                target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                    block: 'start' });
+                closeMobileMenu();
+            });
+        });
+
+        // ── Mobile Menu ──
+        menuToggle.addEventListener('click', () => {
+            const isOpen = navLinks.classList.toggle('is-open');
+            menuToggle.classList.toggle('is-open', isOpen);
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+            document.body.classList.toggle('menu-open', isOpen);
+        });
+
+        function closeMobileMenu() {
+            navLinks.classList.remove('is-open');
+            menuToggle.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('menu-open');
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') { closeMobileMenu();
+                closeModal();
+                closeLightbox();
+                closeDishPreview(); }
+        });
+
+        // ── Menu Filters ──
+        const menuFilters = document.querySelectorAll('.menu-filter');
+        const menuCards = document.querySelectorAll('.menu-card');
+        menuFilters.forEach((button) => {
+            button.addEventListener('click', () => {
+                const filter = button.dataset.filter;
+                menuFilters.forEach((fb) => { const isActive = fb ===
+                    button;
+                    fb.classList.toggle('is-active', isActive);
+                    fb.setAttribute('aria-selected', String(isActive)); });
+                menuCards.forEach((card, index) => {
+                    const shouldShow = filter === 'all' || card.dataset.category === filter;
+                    card.classList.toggle('is-hidden', !shouldShow);
+                    if (shouldShow && !prefersReducedMotion) {
+                        card.animate([{ opacity: 0, transform: 'translate3d(0, 18px, 0) scale(0.96)' }, { opacity: 1,
+                            transform: 'translate3d(0, 0, 0) scale(1)' }], { duration: 420, delay: Math.min(index *
+                                35, 220), easing: 'cubic-bezier(0.19, 1, 0.22, 1)' });
+                    }
+                });
+            });
+        });
+
+        // ── Dish Preview Modal ──
+        menuCards.forEach((card) => {
+            card.addEventListener('click', () => {
+                const name = card.dataset.name;
+                const price = card.dataset.price;
+                const img = card.dataset.img;
+                const desc = card.dataset.desc;
+                const category = card.dataset.category;
+                document.getElementById('dishPreviewImg').src = img;
+                document.getElementById('dishPreviewImg').alt = name;
+                document.getElementById('dishPreviewName').textContent = name;
+                document.getElementById('dishPreviewMeta').textContent = category;
+                document.getElementById('dishPreviewDesc').textContent = desc;
+                document.getElementById('dishPreviewPrice').textContent = '₹' + price;
+                dishPreviewModal.classList.add('is-open');
+                dishPreviewModal.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('lightbox-open');
+            });
+        });
+
+        function closeDishPreview() {
+            dishPreviewModal.classList.remove('is-open');
+            dishPreviewModal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('lightbox-open');
+        }
+        document.querySelectorAll('[data-close-dish-preview]').forEach((el) => el.addEventListener('click',
+            closeDishPreview));
+
+        // ── Tilt Cards ──
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach((card) => {
+            card.addEventListener('pointermove', (event) => {
+                if (prefersReducedMotion || window.innerWidth < 900) return;
+                const rect = card.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform =
+                    `perspective(900px) rotateX(${y * -4}deg) rotateY(${x * 5}deg) translateY(-6px)`;
+            });
+            card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        });
+
+        // ── Review Carousel ──
+        const slides = Array.from(document.querySelectorAll('.review-slide'));
+        const dotsContainer = document.getElementById('reviewDots');
+        const prevReview = document.getElementById('reviewPrev');
+        const nextReview = document.getElementById('reviewNext');
+        let currentReview = 0;
+        let reviewTimer;
+        slides.forEach((_, index) => {
+            const dot = document.createElement('button');
+            dot.className = `review-dot${index === 0 ? ' is-active' : ''}`;
+            dot.type = 'button';
+            dot.setAttribute('aria-label', `Show review ${index + 1}`);
+            dot.addEventListener('click', () => showReview(index));
+            dotsContainer.appendChild(dot);
+        });
+        const reviewDots = Array.from(document.querySelectorAll('.review-dot'));
+
+        function showReview(index) {
+            currentReview = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => slide.classList.toggle('is-active', i === currentReview));
+            reviewDots.forEach((dot, i) => dot.classList.toggle('is-active', i === currentReview));
+            restartReviewTimer();
+        }
+
+        function restartReviewTimer() { clearInterval(reviewTimer);
+            reviewTimer = setInterval(() => showReview(currentReview + 1), 5200); }
+        prevReview.addEventListener('click', () => showReview(currentReview - 1));
+        nextReview.addEventListener('click', () => showReview(currentReview + 1));
+        restartReviewTimer();
+
+        // ── Gallery Lightbox ──
+        document.querySelectorAll('.gallery-item').forEach((item) => {
+            item.addEventListener('click', () => {
+                const fullImg = item.dataset.fullImg;
+                const label = item.dataset.label;
+                if (!fullImg) return;
+                lightboxImg.src = fullImg;
+                lightboxImg.alt = label;
+                lightboxCaption.textContent = label;
+                lightbox.classList.add('is-open');
+                lightbox.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('lightbox-open');
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('is-open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('lightbox-open');
+        }
+        document.querySelectorAll('[data-close-lightbox]').forEach((el) => el.addEventListener('click', closeLightbox));
+
+        // ── Booking Form ──
+        const bookingForm = document.getElementById('bookingForm');
+        const dateInput = document.getElementById('date');
+        const timeInput = document.getElementById('time');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        dateInput.min = formatLocalDate(today);
+
+        function formatLocalDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function isCafeTime(value) {
+            if (!value) return false;
+            const [hours, minutes] = value.split(':').map(Number);
+            const total = hours * 60 + minutes;
+            const opens = 8 * 60;
+            const closesAfterMidnight = 1 * 60;
+            return total >= opens || total <= closesAfterMidnight;
+        }
+
+        function validateField(field) {
+            const name = field.dataset.field;
+            const input = field.querySelector('input, select, textarea');
+            let valid = true;
+            if (name === 'name') valid = input.value.trim().length >= 2;
+            if (name === 'phone') valid = /^([+]?91[-\s]?)?[6-9]\d{9}$/.test(input.value.trim().replace(/\s/g, ''));
+            if (name === 'email') valid = input.value.trim() === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+            if (name === 'date') { const chosen = new Date(`${input.value}T00:00:00`);
+                valid = Boolean(input.value) && chosen >= today; }
+            if (name === 'time') valid = isCafeTime(input.value);
+            if (name === 'guests') valid = Boolean(input.value);
+            if (name === 'requests') valid = true;
+            field.classList.toggle('has-error', !valid);
+            return valid;
+        }
+
+        bookingForm.querySelectorAll('.field').forEach((field) => {
+            const input = field.querySelector('input, select, textarea');
+            input.addEventListener('blur', () => validateField(field));
+            input.addEventListener('input', () => { if (field.classList.contains('has-error')) validateField(
+                field); });
+        });
+
+        bookingForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const fields = Array.from(bookingForm.querySelectorAll('.field'));
+            const isValid = fields.every(validateField);
+            if (!isValid) { showToast('Please fix the highlighted details before booking.'); return; }
+
+            const booking = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                guests: document.getElementById('guests').value,
+                requests: document.getElementById('requests').value.trim(),
+                created: new Date().toISOString()
+            };
+
+            const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            existing.push(booking);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+            const name = booking.name;
+            const guests = booking.guests;
+            const time = booking.time;
+            document.getElementById('modalCopy').textContent =
+                `${name}, your table for ${guests} at ${time} has been requested. We will call shortly to confirm.`;
+            openModal();
+            showToast('Booking request sent! View it in the admin panel.');
+            bookingForm.reset();
+            fields.forEach((field) => field.classList.remove('has-error'));
+            dateInput.value = formatLocalDate(today);
+        });
+
+        // ── Toast ──
+        function showToast(message) {
+            const item = document.createElement('div');
+            item.className = 'toast__item';
+            item.textContent = message;
+            toast.appendChild(item);
+            setTimeout(() => item.remove(), 4200);
+        }
+
+        // ── Success Modal ──
+        function openModal() {
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            const closeButton = modal.querySelector('[data-close-modal]:not(.modal__backdrop)');
+            closeButton.focus({ preventScroll: true });
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+        }
+        modal.querySelectorAll('[data-close-modal]').forEach((close) => close.addEventListener('click', closeModal));
+
+        // ── Cafe Status ──
+        function getCafeStatus(now = new Date()) {
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const current = hours * 60 + minutes;
+            const open = 8 * 60;
+            const close = 25 * 60;
+            const normalized = current < 60 ? current + 24 * 60 : current;
+            const isOpen = normalized >= open && normalized < close;
+            const closingSoon = isOpen && normalized >= close - 90;
+            if (closingSoon) return { label: 'Closing Soon', className: 'is-closing', detail: 'Open now · closes at 1 AM' };
+            if (isOpen) return { label: 'Open Now', className: '', detail: 'Open now · till 1 AM' };
+            return { label: 'Closed Now', className: 'is-closed', detail: 'Opens at 8 AM' };
+        }
+
+        function updateCafeStatus() {
+            const status = getCafeStatus();
+            const navStatus = document.getElementById('navStatus');
+            const contactStatus = document.getElementById('contactStatus');
+            const clockText = document.getElementById('clockText');
+            navStatus.textContent = status.label;
+            navStatus.classList.toggle('is-closing', status.className === 'is-closing');
+            navStatus.classList.toggle('is-closed', status.className === 'is-closed');
+            contactStatus.classList.toggle('is-closing', status.className === 'is-closing');
+            contactStatus.classList.toggle('is-closed', status.className === 'is-closed');
+            contactStatus.querySelector('span:last-child').textContent = status.detail;
+            clockText.textContent = status.className === 'is-closed' ? 'Open daily till 1 AM' : 'Open till 1 AM tonight';
+        }
+        updateCafeStatus();
+        setInterval(updateCafeStatus, 60000);
+    </script>
+</body>
+</html>
